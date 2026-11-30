@@ -1,0 +1,94 @@
+const express = require('express')
+const morgan = require('morgan')
+const connection=require('./config/db')
+const product=require('./models/product.models')
+const cors = require('cors')
+const limiter = require('./middlewares/ratelimit')
+const app = express();
+const port = 3000;
+
+//Middleware that continuously parses incoming requests with JSON payloads and is based on body-parser.
+app.use(express.json());
+//rate limit tells or allows the number of requests that can be made from each IP address within a certain time window and with time.
+app.use(limiter);
+//Middleware that used for logging.
+app.use(morgan('combined'));
+//cors is a node.js package for providing a connect between the frontend and backend.
+app.use(cors())
+
+app.get('/',(req,res)=>{
+    res.status(200).json({msg:'SERVER IS ACTIVE 🟢'});
+});
+
+app.get('/productbyid',async(req,res)=>{
+   try{
+    let query = req.query.pid;
+    let productid = await product.findById(query)
+    res.status(200).json(productid);
+   }catch(err){
+    res.status(500).json({msg:err.message, msg:' 🟥'});
+   }
+});
+
+app.get('/productbylimit',async(req,res)=>{
+   try{
+    let query = req.query.maxlimit;
+    let productid = await product.find().limit(query)
+    res.status(200).json(productid);
+   }catch(err){
+    res.status(500).json({msg:err.message, msg:' 🟥'});
+   }
+});
+
+app.get('/products',async(req,res)=>{
+   try{
+    let fetchedproducts = await product.find()
+    res.status(200).json(fetchedproducts);
+   }catch(err){
+    res.status(500).json({msg:err.message, msg:' 🟥'});
+   }
+});
+
+app.post('/products',async(req,res)=>{
+   try{
+    await product.create(req.body);
+    res.status(201).json({msg:'product inserted to database successfully 🟢'});
+   }catch(err){
+    res.status(500).json({msg:err.message, msg:' 🟥'});
+   }
+});
+
+app.post('/bulkproducts',async(req,res)=>{
+   try{
+    await product.insertMany(req.body);
+    res.status(201).json({msg:'product inserted to database successfully 🟢'});
+   }catch(err){
+    res.status(500).json({msg:err.message, msg:' 🟥'});
+   }
+});
+
+app.patch('/productbyid/:pid',async(req,res)=>{
+   try{
+    let query = req.params.pid;
+    let text=req.body;
+    await product.findByIdAndUpdate(query,text)
+    res.status(201).json({msg:'details updated with the product successfully'})
+       }catch(err){
+    res.status(500).json({msg:err.message, msg:' 🟥'});
+   }
+});
+
+app.delete('/productbyid/:pid',async(req,res)=>{
+   try{
+    let query = req.params.pid;
+    await product.findByIdAndDelete(query)
+    res.status(201).json({msg:'product deleted successfully'});
+   }catch(err){
+    res.status(500).json({msg:err.message, msg:' 🟥'});
+   }
+});
+
+app.listen(port,()=>{
+    console.log(`Server is Running at ${port}`);
+    connection();
+})
