@@ -112,6 +112,26 @@ app.post('/register',async(req,res)=>{
 
 })
 
+app.post('/login',async(req,res)=>{
+   const {email,password}=req.body
+   //v1: check whether the user provided all the required fields or not
+   if(!email || !password){
+      return res.json({msg:'Please provide the Missing fields 🟥'})
+   }
+   //v2: check whether the user already exists or not
+   let checkedmail = await Users.findOne({email})
+   if(!checkedmail){
+      return res.json({msg:'invalid email! 🟥'})
+   }
+   //v3: check whether the password is correct or not
+   let checkedpassword = await bcrypt.compare(password, checkedmail.password)
+   if(!checkedpassword){
+      return res.json({msg:'invalid password! 🟥'})
+   }
+   res.status(200).json({msg:'Login successful 🟢'})
+
+})
+
 app.listen(port,()=>{
     console.log(`Server is Running at ${port}`);
     connection();
