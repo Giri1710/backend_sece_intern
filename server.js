@@ -4,6 +4,7 @@ const connection=require('./config/db')
 const product=require('./models/product.models')
 const cors = require('cors')
 const limiter = require('./middlewares/ratelimit')
+const Users = require('./models/user.model')
 const app = express();
 const port = 3000;
 
@@ -87,6 +88,22 @@ app.delete('/productbyid/:pid',async(req,res)=>{
     res.status(500).json({msg:err.message, msg:' 🟥'});
    }
 });
+
+app.post('/register',async(req,res)=>{
+   let {userName,email,password,role}=req.body
+   //v1: check whether the user provided all the required fields or not
+   if(!userName || !email || !password || !role){
+      return res.json({msg:'Please provide all the Missing fields 🟥'})
+   }
+   //v2: check whether the user already exists or not
+   let userFound = await Users.findOne({userName})
+   if(userFound){
+      return res.json({msg:'User already exists with these detail🟥'})
+   }
+   await Users.create({userName, email, password, role})
+   res.json({msg:'User registered successfully 🟢'})
+
+})
 
 app.listen(port,()=>{
     console.log(`Server is Running at ${port}`);
