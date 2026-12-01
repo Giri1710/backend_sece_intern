@@ -4,6 +4,7 @@ const connection=require('./config/db')
 const product=require('./models/product.models')
 const cors = require('cors')
 require('dotenv').config()
+const jwt = require('jsonwebtoken')
 const bcrypt = require('bcrypt')
 const sendemail = require('./utils/gmail')
 const limiter = require('./middlewares/ratelimit')
@@ -128,7 +129,8 @@ app.post('/login',async(req,res)=>{
    if(!checkedpassword){
       return res.json({msg:'invalid email or password! 🟥'})
    }
-   res.status(200).json({msg:'Login successful 🟢'})
+   let token = await jwt.sign({useremail:email,aud:'sece_backend'},process.env.JWTSECRET,{expiresIn:'10d'})
+   res.status(200).json({msg:'Login successful 🟢',token})
 
 })
 
