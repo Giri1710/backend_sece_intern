@@ -4,6 +4,7 @@ const connection=require('./config/db')
 const product=require('./models/product.models')
 const cors = require('cors')
 const bcrypt = require('bcrypt')
+const sendemail = require('./utils/gmail')
 const limiter = require('./middlewares/ratelimit')
 const Users = require('./models/user.model')
 const app = express();
@@ -105,7 +106,8 @@ app.post('/register',async(req,res)=>{
    //hash the password before storing it in the database
    let hashedPassword = await bcrypt.hash(password, 10)
    await Users.create({userName, email, password:hashedPassword, role})
-   res.json({msg:'User registered successfully 🟢'})
+   res.status(201).json({msg:'User registered successfully 🟢'})
+   sendemail(email,userName);
 
 })
 
