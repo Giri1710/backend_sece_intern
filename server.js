@@ -121,12 +121,12 @@ app.post('/login',async(req,res)=>{
    //v2: check whether the user already exists or not
    let checkedmail = await Users.findOne({email})
    if(!checkedmail){
-      return res.json({msg:'invalid email! 🟥'})
+      return res.json({msg:'invalid email or password! 🟥'})
    }
    //v3: check whether the password is correct or not
    let checkedpassword = await bcrypt.compare(password, checkedmail.password)
    if(!checkedpassword){
-      return res.json({msg:'invalid password! 🟥'})
+      return res.json({msg:'invalid email or password! 🟥'})
    }
    res.status(200).json({msg:'Login successful 🟢'})
 
