@@ -1,7 +1,7 @@
 const mongoose=require('mongoose')
 let connection=async()=>{
     try{
-        await mongoose.connect('mongodb://localhost:27017/SECEDB');
+        await mongoose.connect(process.env.MONGODBURL);
         console.log("Database Connected Successfully");
     }catch(err){
         console.log("Error in Database Connection",err.message);

@@ -3,12 +3,13 @@ const morgan = require('morgan')
 const connection=require('./config/db')
 const product=require('./models/product.models')
 const cors = require('cors')
+require('dotenv').config()
 const bcrypt = require('bcrypt')
 const sendemail = require('./utils/gmail')
 const limiter = require('./middlewares/ratelimit')
 const Users = require('./models/user.model')
 const app = express();
-const port = 3000;
+const port = process.env.PORT || 3000 
 
 //Middleware that continuously parses incoming requests with JSON payloads and is based on body-parser.
 app.use(express.json());
