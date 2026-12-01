@@ -3,6 +3,7 @@ const morgan = require('morgan')
 const connection=require('./config/db')
 const product=require('./models/product.models')
 const cors = require('cors')
+const bcrypt = require('bcrypt')
 const limiter = require('./middlewares/ratelimit')
 const Users = require('./models/user.model')
 const app = express();
@@ -16,6 +17,7 @@ app.use(limiter);
 app.use(morgan('combined'));
 //cors is a node.js package for providing a connect between the frontend and backend.
 app.use(cors())
+
 
 app.get('/',(req,res)=>{
     res.status(200).json({msg:'SERVER IS ACTIVE 🟢'});
@@ -100,7 +102,9 @@ app.post('/register',async(req,res)=>{
    if(userFound){
       return res.json({msg:'User already exists with these detail🟥'})
    }
-   await Users.create({userName, email, password, role})
+   //hash the password before storing it in the database
+   let hashedPassword = await bcrypt.hash(password, 10)
+   await Users.create({userName, email, password:hashedPassword, role})
    res.json({msg:'User registered successfully 🟢'})
 
 })
