@@ -38,7 +38,7 @@ let signin = async(req,res)=>{
    if(!checkedpassword){
       return res.json({msg:'invalid email or password! 🟥'})
    }
-   let token = await jwt.sign({useremail:email,aud:'sece_backend'},process.env.JWTSECRET,{expiresIn:'10d'})
+   let token = await jwt.sign({useremail:email,userrole:checkedmail.role,aud:'sece_backend'},process.env.JWTSECRET,{expiresIn:'10d'})
    res.status(200).json({msg:'Login successful 🟢',token})
 }
 
