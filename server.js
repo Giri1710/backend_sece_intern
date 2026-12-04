@@ -19,7 +19,7 @@ app.use(morgan('combined'));
 app.use(cors())
 //rate limit tells or allows the number of requests that can be made from each IP address within a certain time window and with time.
 app.use(limiter);
-app.use(helmet)
+app.use(helmet())
 app.use('/',productroute)
 app.use('/api',userroute)
 app.use(globalerrors)
