@@ -2,6 +2,8 @@ const express = require('express')
 const morgan = require('morgan')
 const connection=require('./config/db')
 const cors = require('cors')
+const helmet = require('helmet')
+const globalerrors = require('./middlewares/globalcatches')
 require('dotenv').config()
 let userroute = require('./routes/userroutes')
 let productroute = require('./routes/productroutes')
@@ -17,8 +19,10 @@ app.use(morgan('combined'));
 app.use(cors())
 //rate limit tells or allows the number of requests that can be made from each IP address within a certain time window and with time.
 app.use(limiter);
+app.use(helmet)
 app.use('/',productroute)
 app.use('/api',userroute)
+app.use(globalerrors)
  
 app.get('/health',(req,res)=>{
     res.status(200).json({msg:'SERVER IS ACTIVE 🟢'});
